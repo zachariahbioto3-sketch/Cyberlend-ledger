@@ -28,6 +28,7 @@ import { Sidebar }             from "./components/Sidebar";
 import { BottomTabBar }        from "./components/BottomTabBar";
 import { Header }              from "./components/Header";
 import { SettingsPanel }       from "./components/SettingsPanel";
+import { InvestorPage }        from "./components/InvestorPage";
 import { AppLockScreen }       from "./components/AppLockScreen";
 import { isSecurityEnabled, getAutoLockMinutes } from "./utils/security";
 import { StatTile }            from "./components/StatTile";
@@ -95,8 +96,9 @@ function AppInner() {
   const [locked,           setLocked]            = useState(() => isSecurityEnabled());
   const [mSearch,          setMSearch]          = useState("");
   const [mStatus,          setMStatus]          = useState("ALL");
-  const [mobileTab,  setMobileTab]  = useState<"loans"|"analysis"|"clients"|"waitlist"|"agreements">("loans");
-  const [desktopTab, setDesktopTab] = useState<"dashboard"|"analysis"|"clients"|"waitlist"|"agreements">("dashboard");
+  const [mobileTab,  setMobileTab]  = useState<"loans"|"analysis"|"clients"|"waitlist"|"agreements"|"investments">("loans");
+  const [desktopTab, setDesktopTab] = useState<"dashboard"|"analysis"|"clients"|"waitlist"|"agreements"|"investments">("dashboard");
+  const openInvestments = () => { setDesktopTab("investments"); setMobileTab("investments"); };
   const openNewAgreement = () => { setDetailLoan(null); setDesktopTab("agreements"); setMobileTab("agreements"); };
   // Clear the shared selected client whenever the user leaves the Clients tab,
   // so the Dashboard doesn't show a stale profile panel
@@ -254,6 +256,7 @@ function AppInner() {
           {desktopTab === "waitlist"   && <div className="flex-1 overflow-hidden"><WaitlistPage theme={t} onPromoteToLoan={(e) => { setPromotedEntry(e); setNewLoanOpen(true); }} /></div>}
           {desktopTab === "agreements" && <div className="flex-1 overflow-auto"><AgreementsPage theme={t} /></div>}
           {desktopTab === "analysis"   && <div className="flex-1 overflow-hidden flex flex-col"><AnalysisPage loans={loans} metrics={metrics} theme={t} /></div>}
+          {desktopTab === "investments" && <InvestorPage onBack={() => setDesktopTab("dashboard")} />}
         </div>
       </div>
 
@@ -411,6 +414,7 @@ function AppInner() {
         {mobileTab === "clients"    && <div className="pb-28"><ClientsPage loans={loans} theme={t} onUpdateLoan={handleUpdateLoan} onEditClient={(l) => setClientEditTarget(l)} onRecordPayment={(l) => setPaymentLoan(l)} onNewAgreement={openNewAgreement} onRegisterSuccess={() => showToast("Client registered & added to waitlist","success")} /></div>}
         {mobileTab === "waitlist"   && <div className="pb-28"><WaitlistPage theme={t} onPromoteToLoan={(e) => { setPromotedEntry(e); setNewLoanOpen(true); }} /></div>}
         {mobileTab === "agreements" && <div className="pb-28"><AgreementsPage theme={t} /></div>}
+        {mobileTab === "investments" && <InvestorPage onBack={() => setMobileTab("loans")} />}
 
         {mobileBorrowerLoans && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" onClick={() => setMobileBorrowerLoans(null)}>
@@ -443,7 +447,7 @@ function AppInner() {
 
       <ConfirmDialog open={confirmReset} title="Clear all data?" description="This permanently deletes all loans, clients and transactions. Cannot be undone." confirmLabel="Clear everything" destructive onConfirm={handleResetData} onCancel={() => setConfirmReset(false)} />
       <ConfirmDialog open={!!deleteTarget} title="Delete this loan?" description="This permanently deletes the loan and its payment history. Cannot be undone." confirmLabel="Delete" destructive onConfirm={() => { if (deleteTarget) deleteLoan(deleteTarget.id); setDeleteTarget(null); setDetailLoan(null); }} onCancel={() => setDeleteTarget(null)} />
-      <SettingsPanel open={settingsOpen} onOpenChange={setSettingsOpen} isDark={isDark} onToggleTheme={toggleTheme} />
+      <SettingsPanel open={settingsOpen} onOpenChange={setSettingsOpen} isDark={isDark} onToggleTheme={toggleTheme} onOpenInvestments={openInvestments} />
       <ClientEditModal isOpen={clientEditTarget !== null} onClose={() => setClientEditTarget(null)} loan={clientEditTarget} onSave={handleSaveClientEdit} theme={t} />
       <GoalDrawer goals={goals} metrics={metrics} loans={loans} theme={t} onEdit={() => setGoalsModalOpen(true)} />
       <GoalsModal isOpen={goalsModalOpen} onClose={() => setGoalsModalOpen(false)} goals={goals} onSave={setGoals} theme={t} />

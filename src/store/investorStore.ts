@@ -103,6 +103,7 @@ export const useInvestorStore = create<InvestorState>((set, get) => ({
 
   allocateCapital: (contributionId, loanId, amount) => {
     const state = get();
+    if (!Number.isFinite(amount) || amount <= 0) return { ok: false, message: "Allocation must be greater than zero" };
     const contribution = state.contributions.find((c) => c.id === contributionId);
     if (!contribution) return { ok: false, message: "Contribution not found" };
     const available = getContributionAvailable(contribution, state.allocations);
@@ -111,6 +112,7 @@ export const useInvestorStore = create<InvestorState>((set, get) => ({
     }
     const loan = useLoanStore.getState().loans.find((l) => l.id === loanId);
     if (!loan) return { ok: false, message: "Loan not found" };
+    if (loan.loanAmount <= 0) return { ok: false, message: "Loan amount must be greater than zero" };
 
     const allocation: CapitalAllocation = {
       id: `ALLOC-${Date.now()}`,

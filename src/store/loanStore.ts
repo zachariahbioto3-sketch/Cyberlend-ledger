@@ -1,5 +1,6 @@
 ﻿import { create } from "zustand";
 import { Loan, RepaymentTransaction, PortfolioMetrics, WishlistEntry, Goals, LoanAgreement } from "../types";
+import { useInvestorStore } from "./investorStore";
 import {
   calculateCyberlendLoan,
   calculatePortfolioMetrics,
@@ -148,6 +149,7 @@ export const useLoanStore = create<LoanState>((set) => ({
   deleteLoan: (id) => set((state) => {
     const updated = state.loans.filter((l) => l.id !== id);
     saveLoans(updated);
+    useInvestorStore.getState().releaseAllocationsForLoan(id);
     return { loans: updated, metrics: calculatePortfolioMetrics(updated, state.totalCapital) };
   }),
 

@@ -16,6 +16,7 @@ interface SettingsPanelProps {
   onOpenChange: (open: boolean) => void
   isDark: boolean
   onToggleTheme: () => void
+  onOpenInvestments?: () => void
 }
 
 const LENDER_KEY = "cyberlend_lender_default"
@@ -30,7 +31,7 @@ function loadLender(): LenderDetails {
   }
 }
 
-export function SettingsPanel({ open, onOpenChange, isDark, onToggleTheme }: SettingsPanelProps) {
+export function SettingsPanel({ open, onOpenChange, isDark, onToggleTheme, onOpenInvestments }: SettingsPanelProps) {
   const [lender, setLender] = useState<LenderDetails>(EMPTY_LENDER)
   const [settings, setSettings] = useState<CyberlendSettings>(DEFAULT_SETTINGS)
   const [saved, setSaved] = useState(false)
@@ -314,6 +315,12 @@ export function SettingsPanel({ open, onOpenChange, isDark, onToggleTheme }: Set
               <Label htmlFor="settings-target-rate">Target return rate percent</Label>
               <Input id="settings-target-rate" type="number" value={settings.targetReturnRate} onChange={(e) => setSetting("targetReturnRate", Number(e.target.value))} />
             </div>
+          </section>
+
+          <section className="space-y-3">
+            <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Investments</h3>
+            <p className="text-xs text-muted-foreground">Track investor capital, allocations, repayments, profit and reclaim history.</p>
+            <Button variant="outline" size="sm" onClick={() => { onOpenChange(false); onOpenInvestments?.() }}>Open investment portfolio</Button>
           </section>
 
           <section className="space-y-3">
