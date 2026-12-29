@@ -1,0 +1,39 @@
+version: "3.9"
+
+services:
+  api:
+    build: ./api
+    container_name: cyberlend-api
+    ports:
+      - "5000:5000"
+    environment:
+      - MONGO_URI=mongodb://mongo:27017/cyberlend
+      - KYC_WORKER_URL=http://kyc-worker:6000
+      - JWT_SECRET=${JWT_SECRET}
+    depends_on:
+      - mongo
+      - kyc-worker
+    volumes:
+      - ./api/src:/app/src
+    restart: unless-stopped
+
+  mongo:
+    image: mongo:7
+    container_name: cyberlend-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    restart: unless-stopped
+
+  kyc-worker:
+    build: ./kyc-worker
+    container_name: cyberlend-kyc-worker
+    ports:
+      - "6000:6000"
+    volumes:
+      - ./kyc-worker/src:/app/src
+    restart: unless-stopped
+
+volumes:
+  mongo-data:
