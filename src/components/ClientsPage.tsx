@@ -22,6 +22,7 @@ interface ClientsPageProps {
   onEditClient?: (loan: Loan) => void;
   onRecordPayment?: (loan: Loan) => void;
   onNewAgreement?: (client: Loan) => void;
+  onViewOnMap?: (loan: Loan) => void;
 }
 
 const FLAG_META: Record<ClientFlag, { color: string; bg: string; border: string; icon: React.ReactNode }> = {
@@ -364,7 +365,7 @@ const NewClientModal: React.FC<NewClientModalProps> = ({ theme: t, onClose, onSa
 };
 
 // -- PORTFOLIO SUMMARY PANEL ---------------------------------------------------
-export const ClientsPage: React.FC<ClientsPageProps> = ({ loans, theme: t, onUpdateLoan, onEditClient, onRecordPayment, onNewAgreement }) => {
+export const ClientsPage: React.FC<ClientsPageProps> = ({ loans, theme: t, onUpdateLoan, onEditClient, onRecordPayment, onNewAgreement, onViewOnMap }) => {
   const { setSelectedClient } = useLoanStore();
   const [search, setSearch]           = useState("");
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
@@ -580,11 +581,20 @@ export const ClientsPage: React.FC<ClientsPageProps> = ({ loans, theme: t, onUpd
             </p>
             <div className="flex items-center gap-1.5 shrink-0">
               {!editMode ? (
-                <button onClick={handleEdit}
-                  className="flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-bold"
-                  style={{ fontFamily: mono, background: t.bgBtn, borderColor: t.border, color: t.textMuted }}>
-                  <Edit3 className="w-3.5 h-3.5" /><span className="hidden sm:inline">EDIT</span>
-                </button>
+                <>
+                  {onViewOnMap && (
+                    <button onClick={() => onViewOnMap(selectedLatest)}
+                      className="flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-bold"
+                      style={{ fontFamily: mono, background: t.bgBtn, borderColor: t.border, color: t.textMuted }}>
+                      <MapPin className="w-3.5 h-3.5" /><span className="hidden sm:inline">MAP</span>
+                    </button>
+                  )}
+                  <button onClick={handleEdit}
+                    className="flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-bold"
+                    style={{ fontFamily: mono, background: t.bgBtn, borderColor: t.border, color: t.textMuted }}>
+                    <Edit3 className="w-3.5 h-3.5" /><span className="hidden sm:inline">EDIT</span>
+                  </button>
+                </>
               ) : (
                 <>
                   <button onClick={() => setEditMode(false)}

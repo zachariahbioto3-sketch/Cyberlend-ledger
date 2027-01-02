@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+﻿import React, { useState } from "react";
 import { Loan, PortfolioMetrics } from "../types";
 import { formatCurrency } from "../utils/loanCalculations";
 import { calculateRateOfReturn, currentMonthAcquisitionRate, rankBorrowersByExposure } from "../utils/analysisMetrics";
@@ -6,6 +6,7 @@ import { GrowthCharts } from "./GrowthCharts";
 import { PortfolioDonut } from "./PortfolioDonut";
 import { AnalysisModal } from "./AnalysisModal";
 import { AssetBanner } from "./AssetBanner";
+import { ClientsMap } from "./ClientsMap";
 
 interface MobileAnalysisViewProps {
   loans: Loan[];
@@ -15,7 +16,7 @@ interface MobileAnalysisViewProps {
 
 type ModalId = "distribution" | "projection" | "health" | null;
 
-export const MobileAnalysisView: React.FC<MobileAnalysisViewProps> = ({ loans, metrics, theme: t }) => {
+export const MobileAnalysisView: React.FC<MobileAnalysisViewProps> = ({ loans, metrics, theme: t, focusClientKey }) => {
   const [open, setOpen] = useState<ModalId>(null);
 
   const ranked = rankBorrowersByExposure(loans);

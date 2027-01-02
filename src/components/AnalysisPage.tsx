@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+﻿import React, { useState } from "react";
 import { TrendingUp, Users, PieChart, LineChart } from "lucide-react";
 import { Loan, PortfolioMetrics } from "../types";
 import { formatCurrency } from "../utils/loanCalculations";
@@ -7,16 +7,18 @@ import { GrowthCharts } from "./GrowthCharts";
 import { PortfolioDonut } from "./PortfolioDonut";
 import { AnalysisModal } from "./AnalysisModal";
 import { AssetBanner } from "./AssetBanner";
+import { ClientsMap } from "./ClientsMap";
 
 interface AnalysisPageProps {
   loans: Loan[];
   metrics: PortfolioMetrics;
   theme: any;
+  focusClientKey?: string | null;
 }
 
 type CardId = "rate-of-return" | "client-acquisition" | "loan-distribution" | "asset-projection";
 
-export const AnalysisPage: React.FC<AnalysisPageProps> = ({ loans, metrics, theme: t }) => {
+export const AnalysisPage: React.FC<AnalysisPageProps> = ({ loans, metrics, theme: t, focusClientKey }) => {
   const [openCard, setOpenCard] = useState<CardId | null>(null);
 
   const rateOfReturn = calculateRateOfReturn(metrics);
@@ -106,6 +108,8 @@ export const AnalysisPage: React.FC<AnalysisPageProps> = ({ loans, metrics, them
           {" "}Lowest: <span style={{ color: "var(--foreground)" }}>{bottom.borrowerName}</span> ({formatCurrency(bottom.outstanding)})
         </p>
       )}
+
+      <ClientsMap loans={loans} theme={t} focusClientKey={focusClientKey} />
 
       <AnalysisModal
         open={!!activeCard}

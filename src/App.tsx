@@ -101,6 +101,7 @@ function AppInner() {
   const [mStatus,          setMStatus]          = useState("ALL");
   const [mobileTab,  setMobileTab]  = useState<"loans"|"analysis"|"clients"|"waitlist"|"agreements"|"investments">("loans");
   const [desktopTab, setDesktopTab] = useState<"dashboard"|"analysis"|"clients"|"waitlist"|"agreements"|"investments">("dashboard");
+  const [focusClientKey, setFocusClientKey] = useState<string | null>(null);
   const openInvestments = () => { setDesktopTab("investments"); setMobileTab("investments"); };
   const openNewAgreement = () => { setDetailLoan(null); setDesktopTab("agreements"); setMobileTab("agreements"); };
   // Clear the shared selected client whenever the user leaves the Clients tab,
@@ -259,10 +260,10 @@ function AppInner() {
             </main>
           )}
 
-          {desktopTab === "clients"    && <div className="flex-1 overflow-hidden"><ClientsPage loans={loans} theme={t} onUpdateLoan={handleUpdateLoan} onEditClient={(l) => setClientEditTarget(l)} onRecordPayment={(l) => setPaymentLoan(l)} onNewAgreement={openNewAgreement} onRegisterSuccess={() => showToast("Client registered & added to waitlist","success")} /></div>}
+          {desktopTab === "clients"    && <div className="flex-1 overflow-hidden"><ClientsPage loans={loans} theme={t} onUpdateLoan={handleUpdateLoan} onEditClient={(l) => setClientEditTarget(l)} onRecordPayment={(l) => setPaymentLoan(l)} onNewAgreement={openNewAgreement} onRegisterSuccess={() => showToast("Client registered & added to waitlist","success")} onViewOnMap={(l) => { setFocusClientKey(l.borrowerPhone); setDesktopTab("analysis"); }} /></div>}
           {desktopTab === "waitlist"   && <div className="flex-1 overflow-hidden"><WaitlistPage theme={t} onPromoteToLoan={(e) => { setPromotedEntry(e); setNewLoanOpen(true); }} /></div>}
           {desktopTab === "agreements" && <div className="flex-1 overflow-auto"><AgreementsPage theme={t} /></div>}
-          {desktopTab === "analysis"   && <div className="flex-1 overflow-hidden flex flex-col"><AnalysisPage loans={loans} metrics={metrics} theme={t} /></div>}
+          {desktopTab === "analysis"   && <div className="flex-1 overflow-hidden flex flex-col"><AnalysisPage loans={loans} metrics={metrics} theme={t} focusClientKey={focusClientKey} /></div>}
           {desktopTab === "investments" && <InvestorPage onBack={() => setDesktopTab("dashboard")} />}
         </div>
       </div>
@@ -417,8 +418,8 @@ function AppInner() {
           </>
         )}
 
-        {mobileTab === "analysis"   && <MobileAnalysisView loans={loans} metrics={metrics} theme={t} />}
-        {mobileTab === "clients"    && <div className="pb-28"><ClientsPage loans={loans} theme={t} onUpdateLoan={handleUpdateLoan} onEditClient={(l) => setClientEditTarget(l)} onRecordPayment={(l) => setPaymentLoan(l)} onNewAgreement={openNewAgreement} onRegisterSuccess={() => showToast("Client registered & added to waitlist","success")} /></div>}
+        {mobileTab === "analysis"   && <MobileAnalysisView loans={loans} metrics={metrics} theme={t} focusClientKey={focusClientKey} />}
+        {mobileTab === "clients"    && <div className="pb-28"><ClientsPage loans={loans} theme={t} onUpdateLoan={handleUpdateLoan} onEditClient={(l) => setClientEditTarget(l)} onRecordPayment={(l) => setPaymentLoan(l)} onNewAgreement={openNewAgreement} onRegisterSuccess={() => showToast("Client registered & added to waitlist","success")} onViewOnMap={(l) => { setFocusClientKey(l.borrowerPhone); setMobileTab("analysis"); }} /></div>}
         {mobileTab === "waitlist"   && <div className="pb-28"><WaitlistPage theme={t} onPromoteToLoan={(e) => { setPromotedEntry(e); setNewLoanOpen(true); }} /></div>}
         {mobileTab === "agreements" && <div className="pb-28"><AgreementsPage theme={t} /></div>}
         {mobileTab === "investments" && <InvestorPage onBack={() => setMobileTab("loans")} />}

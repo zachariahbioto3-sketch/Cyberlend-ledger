@@ -1,8 +1,9 @@
 ﻿import React, { useState, useEffect } from "react";
-import { X, Edit3, Camera } from "lucide-react";
+import { X, Edit3, Camera, MapPin, Lock } from "lucide-react";
 import { Loan, ClientFlag } from "../types";
 import { compressImage } from "../utils/imageUtils";
 import { PhotoCapture } from "./PhotoCapture";
+import { LocationPicker } from "./LocationPicker";
 
 interface ClientEditModalProps {
   isOpen:  boolean;
@@ -17,6 +18,7 @@ const FLAG_OPTIONS: ClientFlag[] = ["VIP", "Risk", "Blacklisted", "Defaulter", "
 export const ClientEditModal: React.FC<ClientEditModalProps> = ({ isOpen, onClose, loan, onSave, theme: t }) => {
   const mono = "var(--font-mono)";
   const [form, setForm] = useState<Partial<Loan>>({});
+  const [showLocationPicker, setShowLocationPicker] = useState(false);
 
   useEffect(() => {
     if (isOpen && loan) {
@@ -33,11 +35,13 @@ export const ClientEditModal: React.FC<ClientEditModalProps> = ({ isOpen, onClos
         clientFlags:      loan.clientFlags      || [],
         borrowerPhoto:    loan.borrowerPhoto    || "",
         borrowerIdPhoto:  loan.borrowerIdPhoto  || "",
+        borrowerLocation: loan.borrowerLocation,
+        borrowerLocationLocked: loan.borrowerLocationLocked || false,
       });
     }
   }, [isOpen, loan]);
 
-  
+
   React.useEffect(() => {
     const handler = (e) => { if (e.key === 'Escape') onClose(); };
     document.addEventListener('keydown', handler);
@@ -57,6 +61,12 @@ export const ClientEditModal: React.FC<ClientEditModalProps> = ({ isOpen, onClos
     const file = e.target.files?.[0];
     if (!file) return;
     compressImage(file).then((image) => set(key, image)).catch(() => alert("Unable to load image"));
+  };
+
+  const handleConfirmLocation = (loc: { lat: number; lng: number }) => {
+    set("borrowerLocation", loc);
+    set("borrowerLocationLocked", true);
+    setShowLocationPicker(false);
   };
 
   const handleSave = () => {
@@ -116,6 +126,29 @@ export const ClientEditModal: React.FC<ClientEditModalProps> = ({ isOpen, onClos
                 {form[key] && <button type="button" onClick={() => set(key, "")} className="mt-1 text-[9px] text-red-400">REMOVE PHOTO</button>}
               </div>
             ))}
+          </div>
+
+          {/* Location */}
+          <div>
+            <label className="block text-[9px] font-bold uppercase tracking-widest mb-2" style={labelStyle}>CLIENT LOCATION</label>
+            <button
+              type="button"
+              onClick={() => setShowLocationPicker(true)}
+              className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs border"
+              style={inputStyle}>
+              <span className="flex items-center gap-2">
+                <MapPin className="w-3.5 h-3.5" style={{ color: t.textFaint }} />
+                {form.borrowerLocation
+                  ? `Lat ${form.borrowerLocation.lat.toFixed(5)}, Lng ${form.borrowerLocation.lng.toFixed(5)}`
+                  : "Not pinned yet"}
+              </span>
+              {form.borrowerLocationLocked && <Lock className="w-3.5 h-3.5" style={{ color: t.textFaint }} />}
+            </button>
+            {form.borrowerLocationLocked && (
+              <p className="text-[9px] mt-1" style={{ color: t.textFaint, fontFamily: mono }}>
+                Locked — cannot be changed once pinned.
+              </p>
+            )}
           </div>
 
           {/* Text fields */}
@@ -184,11 +217,15 @@ export const ClientEditModal: React.FC<ClientEditModalProps> = ({ isOpen, onClos
           </button>
         </div>
       </div>
+
+      <LocationPicker
+        isOpen={showLocationPicker}
+        onClose={() => setShowLocationPicker(false)}
+        value={form.borrowerLocation}
+        locked={form.borrowerLocationLocked}
+        onConfirm={handleConfirmLocation}
+        theme={t}
+      />
     </div>
   );
 };
-
-
-
-
-
