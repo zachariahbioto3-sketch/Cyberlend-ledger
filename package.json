@@ -11,6 +11,7 @@
     },
     "dependencies": {
         "@base-ui/react": "^1.9.0",
+        "@capacitor-mlkit/document-scanner": "^8.2.2",
         "@capacitor/android": "^8.5.0",
         "@capacitor/cli": "^8.5.0",
         "@capacitor/core": "^8.5.0",

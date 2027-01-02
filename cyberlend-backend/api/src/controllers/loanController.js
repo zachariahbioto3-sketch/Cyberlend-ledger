@@ -1,4 +1,4 @@
-import Loan from '../models/Loan.js';
+﻿import Loan from '../models/Loan.js';
 import Transaction from '../models/Transaction.js';
 
 export async function createLoan(req, res, next) {
@@ -26,6 +26,19 @@ export async function getLoanById(req, res, next) {
 
     const transactions = await Transaction.find({ loan: loan._id }).sort({ paidAt: -1 });
     res.json({ loan, transactions });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function updateLoan(req, res, next) {
+  try {
+    const loan = await Loan.findByIdAndUpdate(req.params.id, req.body, {
+      new: true,
+      runValidators: true,
+    });
+    if (!loan) return res.status(404).json({ error: 'Loan not found' });
+    res.json(loan);
   } catch (err) {
     next(err);
   }
@@ -61,6 +74,19 @@ export async function recordPayment(req, res, next) {
 
     await loan.save();
     res.status(201).json({ loan, transaction });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function deleteTransaction(req, res, next) {
+  try {
+    const transaction = await Transaction.findOneAndDelete({
+      _id: req.params.txId,
+      loan: req.params.id,
+    });
+    if (!transaction) return res.status(404).json({ error: 'Transaction not found' });
+    res.json({ message: 'Transaction deleted' });
   } catch (err) {
     next(err);
   }

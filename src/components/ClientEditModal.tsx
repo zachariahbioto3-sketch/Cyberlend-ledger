@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+﻿import React, { useState, useEffect } from "react";
 import { X, Edit3, Camera } from "lucide-react";
 import { Loan, ClientFlag } from "../types";
 import { compressImage } from "../utils/imageUtils";
@@ -110,6 +110,7 @@ export const ClientEditModal: React.FC<ClientEditModalProps> = ({ isOpen, onClos
                   label={key === "borrowerPhoto" ? "Profile Photo" : "ID Photo"}
                   theme={t}
                   facingMode={key === "borrowerPhoto" ? "user" : "environment"}
+                  documentMode={key === "borrowerIdPhoto"}
                   height={80}
                 />
                 {form[key] && <button type="button" onClick={() => set(key, "")} className="mt-1 text-[9px] text-red-400">REMOVE PHOTO</button>}

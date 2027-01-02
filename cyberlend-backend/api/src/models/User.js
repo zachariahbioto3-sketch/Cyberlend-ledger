@@ -1,11 +1,15 @@
-import mongoose from 'mongoose';
+﻿import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
 
 const userSchema = new mongoose.Schema(
   {
     username: { type: String, required: true, unique: true },
     password: { type: String, required: true },
-    role: { type: String, enum: ['admin'], default: 'admin' },
+    role: { type: String, enum: ['admin', 'staff'], default: 'staff' },
+    fullName: String,
+    phone: String,
+    idNumber: String,
+    address: String,
   },
   { timestamps: true }
 );

@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+﻿import mongoose from 'mongoose';
 
 const clientSchema = new mongoose.Schema(
   {
@@ -6,15 +6,24 @@ const clientSchema = new mongoose.Schema(
     phone: { type: String, required: true, unique: true },
     email: String,
     address: String,
-    idCardImage: String,      // path or URL to stored ID card scan
-    passportImage: String,    // path or URL to stored selfie/DP
+    idCardImage: String,
+    passportImage: String,
     reference: String,
     note: String,
-    loanPurpose: String,      // feeds credit scoring
+    loanPurpose: String,
     kraPin: String,
-    flags: [String],          // e.g. "Risk", custom tags
+    occupation: String,
+    username: String,
+    referralSource: String,
+    flags: [String],
     kycVerified: { type: Boolean, default: false },
     kycVerifiedAt: Date,
+    registeredBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+    location: {
+      lat: Number,
+      lng: Number,
+    },
+    locationLocked: { type: Boolean, default: false },
   },
   { timestamps: true }
 );

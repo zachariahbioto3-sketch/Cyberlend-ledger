@@ -1,5 +1,7 @@
 ﻿import React, { useEffect, useRef, useState } from "react";
 import { Camera, Upload, X, RotateCcw, Check, AlertTriangle } from "lucide-react";
+import { Capacitor } from "@capacitor/core";
+import { DocumentScanner } from "@capacitor-mlkit/document-scanner";
 import { compressImage, compressDataUrl } from "../utils/imageUtils";
 
 interface PhotoCaptureProps {
@@ -9,10 +11,11 @@ interface PhotoCaptureProps {
   theme: any;
   facingMode?: "user" | "environment";
   height?: number;
+  documentMode?: boolean; // true = use ML Kit's native ID/document scanner (Android only)
 }
 
 export const PhotoCapture: React.FC<PhotoCaptureProps> = ({
-  value, onChange, label, theme: t, facingMode = "environment", height = 128,
+  value, onChange, label, theme: t, facingMode = "environment", height = 128, documentMode = false,
 }) => {
   const mono = "var(--font-mono)";
   const fileRef = useRef<HTMLInputElement>(null);
@@ -30,6 +33,36 @@ export const PhotoCapture: React.FC<PhotoCaptureProps> = ({
   };
 
   useEffect(() => stopStream, []);
+
+  const dataUrlFromBlob = (blob: Blob): Promise<string> =>
+    new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onloadend = () => resolve(reader.result as string);
+      reader.onerror = reject;
+      reader.readAsDataURL(blob);
+    });
+
+  const scanWithMlKit = async () => {
+    setBusy(true);
+    try {
+      const result = await DocumentScanner.scanDocument({
+        galleryImportAllowed: false, // force a live capture, not a gallery pick, for KYC integrity
+        pageLimit: 1,
+        resultFormats: "JPEG",
+        scannerMode: "FULL",
+      });
+      const uri = result.scannedImages?.[0];
+      if (!uri) return; // user cancelled
+      const res = await fetch(Capacitor.convertFileSrc(uri));
+      const blob = await res.blob();
+      const dataUrl = await dataUrlFromBlob(blob);
+      onChange(await compressDataUrl(dataUrl));
+    } catch {
+      // cancelled, or scanner unavailable on this device — leave value unchanged
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const openCamera = async () => {
     setSnapshot(null);
@@ -95,6 +128,14 @@ export const PhotoCapture: React.FC<PhotoCaptureProps> = ({
     }
   };
 
+  const handleTakePhoto = () => {
+    if (documentMode && Capacitor.isNativePlatform() && Capacitor.getPlatform() === "android") {
+      scanWithMlKit();
+    } else {
+      openCamera();
+    }
+  };
+
   return (
     <div>
       <input
@@ -128,7 +169,7 @@ export const PhotoCapture: React.FC<PhotoCaptureProps> = ({
         </button>
         <button
           type="button"
-          onClick={openCamera}
+          onClick={handleTakePhoto}
           disabled={busy}
           className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl text-[10px] font-bold uppercase border disabled:opacity-40"
           style={{ fontFamily: mono, borderColor: t.border, color: t.textMuted, background: t.bgBtn }}

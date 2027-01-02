@@ -187,6 +187,7 @@ const NewClientModal: React.FC<NewClientModalProps> = ({ theme: t, onClose, onSa
                   label="ID Card Photo"
                   theme={t}
                   facingMode="environment"
+                  documentMode
                 />
               </div>
             </div>

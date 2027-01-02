@@ -1,4 +1,4 @@
-import express from 'express';
+﻿import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import { connectDB } from './config/db.js';
@@ -9,6 +9,7 @@ import clientRoutes from './routes/clients.js';
 import investorRoutes from './routes/investors.js';
 import authRoutes from './routes/auth.js';
 import kycRoutes from './routes/kyc.js';
+import staffRoutes from './routes/staff.js';
 
 dotenv.config();
 
@@ -23,6 +24,7 @@ app.use('/api/loans', loanRoutes);
 app.use('/api/clients', clientRoutes);
 app.use('/api/investors', investorRoutes);
 app.use('/api/kyc', kycRoutes);
+app.use('/api/staff', staffRoutes);
 
 app.get('/health', (req, res) => res.json({ status: 'ok' }));
 

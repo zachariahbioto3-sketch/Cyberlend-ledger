@@ -24,3 +24,6 @@ dist-ssr
 *.sw?
 
 *.bak
+cyberlend-backend/node_modules/
+cyberlend-backend/.env
+cyberlend-backend/**/*.log

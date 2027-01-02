@@ -30,6 +30,8 @@ import { Header }              from "./components/Header";
 import { SettingsPanel }       from "./components/SettingsPanel";
 import { InvestorPage }        from "./components/InvestorPage";
 import { AppLockScreen }       from "./components/AppLockScreen";
+import { LoginScreen } from "./components/LoginScreen";
+import { isAuthenticated } from "./utils/api";
 import { isSecurityEnabled, getAutoLockMinutes } from "./utils/security";
 import { StatTile }            from "./components/StatTile";
 import { AnimatedAmount }      from "./components/AnimatedAmount";
@@ -93,6 +95,7 @@ function AppInner() {
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const generateNotifications = useNotificationStore((s) => s.generate);
   useEffect(() => { generateNotifications(loans); }, [loans]);
+  const [authed,           setAuthed]            = useState(() => isAuthenticated());
   const [locked,           setLocked]            = useState(() => isSecurityEnabled());
   const [mSearch,          setMSearch]          = useState("");
   const [mStatus,          setMStatus]          = useState("ALL");
@@ -163,6 +166,10 @@ function AppInner() {
       events.forEach((ev) => window.removeEventListener(ev, resetTimer));
     };
   }, [locked]);
+
+  if (!authed) {
+    return <LoginScreen onSuccess={() => setAuthed(true)} />;
+  }
 
   if (locked) {
     return <AppLockScreen onUnlock={() => setLocked(false)} />;

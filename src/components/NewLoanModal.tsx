@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+﻿import React, { useState, useMemo } from "react";
 import { X, PlusCircle, Check, ChevronDown, User, AlertTriangle, Clock, FileText } from "lucide-react";
 import { LoanCategory, LoanPurpose, Loan } from "../types";
 import { calculateCyberlendLoan, formatCurrency, formatCompactCurrency } from "../utils/loanCalculations";
@@ -132,7 +132,7 @@ if (!isOpen) return null;
             </div>
             <div>
               <h3 className="text-sm font-bold tracking-widest" style={{ fontFamily: mono, color: t.text }}>
-                {isReturning ? "NEW LOAN — RETURNING CLIENT" : "NEW LOAN"}
+                {isReturning ? "NEW LOAN â€” RETURNING CLIENT" : "NEW LOAN"}
               </h3>
               <p className="text-[10px]" style={{ color: t.textFaint }}>
                 {isReturning ? `${returningClientLoans.length} previous loan(s) on file` : "Add borrower to ledger"}
@@ -171,7 +171,7 @@ if (!isOpen) return null;
                     {outstandingBalance > 0 && (
                       <span className="flex items-center gap-1 text-xs" style={{ fontFamily: mono, color: "#8A5B00" }}>
                         <AlertTriangle className="w-3 h-3" />
-                        {formatCompactCurrency(outstandingBalance)} outstanding — rolled into new loan
+                        {formatCompactCurrency(outstandingBalance)} outstanding â€” rolled into new loan
                       </span>
                     )}
                   </div>
@@ -193,7 +193,7 @@ if (!isOpen) return null;
                       style={{ background: t.bgCard, borderColor: t.border }}>
                       <div>
                         <p className="text-[10px] font-bold" style={{ fontFamily: mono, color: t.text }}>{l.loanNumber}</p>
-                        <p className="text-[9px]" style={{ color: t.textFaint }}>{l.originationDate} · {l.category}</p>
+                        <p className="text-[9px]" style={{ color: t.textFaint }}>{l.originationDate} Â· {l.category}</p>
                       </div>
                       <div className="text-right">
                         <p className="text-[10px] font-bold" style={{ fontFamily: mono, color: t.text }}>
@@ -225,12 +225,12 @@ if (!isOpen) return null;
                 </div>
                 <div>
                   <p className="text-xs mb-2 font-bold uppercase" style={labelStyle}>ID Card Photo</p>
-                  <PhotoCapture value={borrowerIdPhoto} onChange={setBorrowerIdPhoto} label="ID Card Photo" theme={t} facingMode="environment" />
+                  <PhotoCapture value={borrowerIdPhoto} onChange={setBorrowerIdPhoto} label="ID Card Photo" theme={t} facingMode="environment" documentMode />
                 </div>
               </div>
             </div>
 
-            {/* Phone — triggers returning client lookup */}
+            {/* Phone â€” triggers returning client lookup */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-[9px] font-bold uppercase tracking-widest mb-1" style={labelStyle}>
